@@ -64,7 +64,7 @@ function roadPoint(offset,d){
   return {x:center+offset*t,y:210+(1-t)*510,width:roadWidth(d)}
 }
 function laneX(lane,d){
-  const p=roadPoint(playerOffset,d);
+  const p=roadPoint(-roadOffset,d);
   return p.x+(lane-1.5)*(p.width/4);
 }
 let playerOffset=0;
@@ -103,16 +103,13 @@ function update(dt){
   const targetSteer=(left?-1:0)+(right?1:0);
   steer+=(targetSteer-steer)*Math.min(1,dt*7);
   playerX+=steer*(260+speed*2.8)*dt;
+  playerX=clamp(playerX,300,1100);
   playerOffset=clamp((playerX-700)/700,-1,1);
 
   distance+=speed*dt/3.6;
   roadOffset=Math.sin(distance*.018)*65;
   roadOffset+=steer*18;
   roadOffset=clamp(roadOffset,-90,90);
-  roadOffset?null:null;
-  const roadSpeed=speed/120;
-  roadOffset?null:null;
-  roadOffset=clamp(roadOffset,-110,110);
   roadOffset=roadOffset+Math.sin(distance*.012)*2;
   roadOffset=clamp(roadOffset,-110,110);
 
