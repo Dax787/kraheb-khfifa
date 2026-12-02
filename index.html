@@ -53,15 +53,14 @@ for(const button of document.querySelectorAll("[data-key]")){
 canvas.addEventListener("pointerdown",e=>{if(state!=="running")start()});
 
 function roadCurve(z){
-  const m=distance/260;
-  return Math.sin(m)*160+Math.sin(m*.41)*85+Math.sin(m*1.7)*18;
+  return 0;
 }
 function project(z){
   const p=clamp(1-z/900,0,1);
   const depth=Math.pow(p,1.72);
   const y=HORIZON+depth*(H-HORIZON);
   const half=70+depth*610;
-  const center=700+roadCurve(z)*(p*1.35)-(lateral*310*depth);
+  const center=700;
   return {y,half,center,depth};
 }
 function laneX(lane,z){
@@ -69,11 +68,13 @@ function laneX(lane,z){
   return p.center+(lane/2)*p.half*.78;
 }
 function spawn(){
-  const lane=Math.floor(Math.random()*4)-1.5;
-  const oncoming=lane<0;
+  const incoming=Math.random()<.55;
+  const lane=incoming
+    ? (Math.random()<.5?-1.5:-.5)
+    : (Math.random()<.5?.5:1.5);
   traffic.push({
     lane,z:rnd(650,880),speed:rnd(65,105),
-    oncoming,color:["#dc5044","#efb64a","#2fa8c5","#8e63c7","#ef79a9"][Math.floor(Math.random()*5)],
+    oncoming:incoming,color:["#dc5044","#efb64a","#2fa8c5","#8e63c7","#ef79a9"][Math.floor(Math.random()*5)],
     y:0
   });
 }
@@ -115,7 +116,7 @@ function update(dt){
     worldX+=steer*speed*dt/50;
 
     spawnTimer-=dt;
-    if(spawnTimer<=0&&traffic.length<11){spawn();spawnTimer=rnd(.55,1.25)*(120/speed+0.45)}
+    if(spawnTimer<=0&&traffic.length<11){spawn();spawnTimer=rnd(.55,1.25)*(120/(speed+40)+0.45)}
 
     for(const car of traffic){
       if(car.oncoming)car.z-=((speed+car.speed)/3.6)*dt*1.7;
